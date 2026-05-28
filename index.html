@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Team Availability Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f8fc;
+      --white: #ffffff;
+      --border: #e4e7ef;
+      --text: #1a1d2e;
+      --muted: #7b8094;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --orange-border: #fdba74;
+      --accent: #4f46e5;
+      --accent-light: #eef2ff;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 32px;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* Stats */
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.5s ease 0.1s both;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid;
+    }
+
+    .stat-pill.available {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .stat-pill.busy {
+      background: var(--orange-bg);
+      border-color: var(--orange-border);
+      color: var(--orange);
+    }
+
+    .stat-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      width: fit-content;
+      margin-bottom: 24px;
+      animation: fadeUp 0.5s ease 0.15s both;
+    }
+
+    .tab {
+      padding: 7px 18px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab.active {
+      background: var(--white);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      animation: fadeUp 0.5s ease 0.2s both;
+    }
+
+    .table-header {
+      display: grid;
+      grid-template-columns: 1fr 180px 140px;
+      padding: 12px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .member-row {
+      display: grid;
+      grid-template-columns: 1fr 180px 140px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      transition: background 0.15s;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .member-row:last-child { border-bottom: none; }
+    .member-row:hover { background: var(--bg); }
+
+    .member-info { display: flex; align-items: center; gap: 12px; }
+
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      color: white;
+    }
+
+    .member-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .member-role {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .status-badge.available {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .status-badge.busy {
+      background: var(--orange-bg);
+      border-color: var(--orange-border);
+      color: var(--orange);
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    .status-badge.busy .status-dot { animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Toggle Switch */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 46px; height: 24px;
+      cursor: pointer;
+    }
+
+    .toggle input { display: none; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 50px;
+      background: var(--orange-border);
+      transition: background 0.25s;
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--green);
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      transition: left 0.25s;
+    }
+
+    .toggle input:checked ~ .toggle-thumb { left: 25px; }
+
+    .toggle-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Loading */
+    .loading-row {
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: transform 0.3s ease;
+      z-index: 999;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Avatar colors */
+    .av-0 { background: #6366f1; }
+    .av-1 { background: #ec4899; }
+    .av-2 { background: #f59e0b; }
+    .av-3 { background: #10b981; }
+    .av-4 { background: #3b82f6; }
+    .av-5 { background: #8b5cf6; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>🧑‍💻 Team Availability Tracker</h1>
+        <p>Real-time status updates saved to database</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-pill available">
+      <div class="stat-dot"></div>
+      <span id="availCount">0</span> Available
+    </div>
+    <div class="stat-pill busy">
+      <div class="stat-dot"></div>
+      <span id="busyCount">0</span> Busy
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="filterTeam('all', this)">All Team</button>
+    <button class="tab" onclick="filterTeam('available', this)">Available</button>
+    <button class="tab" onclick="filterTeam('busy', this)">Busy</button>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div>Team Member</div>
+      <div>Status</div>
+      <div>Toggle</div>
+    </div>
+    <div id="teamList">
+      <div class="loading-row">Loading team...</div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = 'http://localhost:5000/api';
+  let allMembers = [];
+  let currentFilter = 'all';
+
+  async function loadTeam() {
+    try {
+      const res = await fetch(`${API}/team`);
+      allMembers = await res.json();
+      updateStats();
+      renderTeam();
+    } catch {
+      document.getElementById('teamList').innerHTML =
+        '<div class="loading-row">⚠️ Cannot connect. Make sure app.py is running.</div>';
+    }
+  }
+
+  function updateStats() {
+    const available = allMembers.filter(m => m.available).length;
+    const busy = allMembers.length - available;
+    document.getElementById('availCount').textContent = available;
+    document.getElementById('busyCount').textContent = busy;
+  }
+
+  function renderTeam() {
+    const list = document.getElementById('teamList');
+    let filtered = allMembers;
+    if (currentFilter === 'available') filtered = allMembers.filter(m => m.available);
+    if (currentFilter === 'busy') filtered = allMembers.filter(m => !m.available);
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="loading-row">No members found.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map((m, i) => {
+      const initials = m.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+      const avClass = `av-${i % 6}`;
+      const statusClass = m.available ? 'available' : 'busy';
+      const statusText = m.available ? 'AVAILABLE' : 'BUSY';
+      return `
+        <div class="member-row" id="row-${m.id}" style="animation-delay:${i*0.05}s">
+          <div class="member-info">
+            <div class="avatar ${avClass}">${initials}</div>
+            <div>
+              <div class="member-name">${m.name}</div>
+              <div class="member-role">${m.role}</div>
+            </div>
+          </div>
+          <div>
+            <span class="status-badge ${statusClass}">
+              <span class="status-dot"></span>
+              ${statusText}
+            </span>
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" ${m.available ? 'checked' : ''} onchange="toggleMember(${m.id}, this)"/>
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+            <span class="toggle-label">${m.available ? 'On' : 'Off'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function toggleMember(id, checkbox) {
+    checkbox.disabled = true;
+    try {
+      const res = await fetch(`${API}/toggle/${id}`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        const member = allMembers.find(m => m.id === id);
+        member.available = data.available;
+        updateStats();
+        renderTeam();
+        const status = data.available ? '🟢 Available' : '🟠 Busy';
+        showToast(`${member.name} → ${status}`);
+      }
+    } catch {
+      showToast('❌ Could not update. Is server running?');
+      checkbox.checked = !checkbox.checked;
+    }
+    checkbox.disabled = false;
+  }
+
+  function filterTeam(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderTeam();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  loadTeam();
+</script>
+</body>
+</html>
